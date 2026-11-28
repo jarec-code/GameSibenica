@@ -1,7 +1,9 @@
+/// <reference types="node" />
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAX_MISTAKES, guess, keyOf, newRound, partsLeft, status, toKey, type Round } from './game';
 import { form, triesLeft } from './slovak';
-import { DIFFICULTY_ORDER, WORDS, pickWords } from './words';
+import { DIFFICULTY_ORDER, WORDS, allowedKeys, availableWords, emojiFile, knownKey, pickWords, usesOnly } from './words';
 
 function play(round: Round, letters: string): Round {
   for (const l of letters) round = guess(round, l).round;
@@ -60,20 +62,53 @@ describe('kolo', () => {
 describe('slová', () => {
   it('dĺžky zodpovedajú náročnosti', () => {
     const len = (w: string) => [...w].length;
-    expect(WORDS.easy.every((w) => len(w) >= 3 && len(w) <= 5)).toBe(true);
-    expect(WORDS.medium.every((w) => len(w) >= 6 && len(w) <= 7)).toBe(true);
-    expect(WORDS.hard.every((w) => len(w) >= 8)).toBe(true);
+    expect(WORDS.easy.filter((w) => len(w.word) < 3 || len(w.word) > 5)).toEqual([]);
+    expect(WORDS.medium.filter((w) => len(w.word) < 6 || len(w.word) > 7)).toEqual([]);
+    expect(WORDS.hard.filter((w) => len(w.word) < 8)).toEqual([]);
   });
   it('slová obsahujú len písmená slovenskej abecedy a neopakujú sa', () => {
     for (const d of DIFFICULTY_ORDER) {
-      expect(WORDS[d].every((w) => /^[a-záäčďéíĺľňóôŕšťúýž]+$/.test(w))).toBe(true);
-      expect(new Set(WORDS[d]).size).toBe(WORDS[d].length);
+      expect(WORDS[d].filter((w) => !/^[a-záäčďéíĺľňóôŕšťúýž]+$/.test(w.word))).toEqual([]);
+      expect(new Set(WORDS[d].map((w) => w.word)).size).toBe(WORDS[d].length);
     }
+  });
+  it('každé slovo má obrázok uložený v projekte', () => {
+    const missing = DIFFICULTY_ORDER.flatMap((d) => WORDS[d]).filter((w) => !existsSync(`public/emoji/${emojiFile(w.emoji)}.svg`));
+    expect(missing).toEqual([]);
+  });
+  it('emojiFile vynechá variačný selektor', () => {
+    expect(emojiFile('☂️')).toBe('2602');
+    expect(emojiFile('🐶')).toBe('1f436');
   });
   it('pickWords vyberie rôzne slová', () => {
     const picked = pickWords('easy', 5);
     expect(picked).toHaveLength(5);
-    expect(new Set(picked).size).toBe(5);
+    expect(new Set(picked.map((w) => w.word)).size).toBe(5);
+  });
+});
+
+describe('známe písmená', () => {
+  it('dĺžne patria k svojmu písmenu, mäkčene nie', () => {
+    expect(knownKey('Á')).toBe('a');
+    expect(knownKey('ĺ')).toBe('l');
+    expect(knownKey('š')).toBe('š');
+    expect(knownKey('ô')).toBe('ô');
+  });
+  it('slovo prejde len ak má všetky písmená zo známych', () => {
+    expect(usesOnly('líška', ['l', 'i', 's', 'k', 'a'])).toBe(false); // chýba š
+    expect(usesOnly('líška', ['l', 'i', 'š', 'k', 'a'])).toBe(true);
+    expect(usesOnly('pes', ['p', 'e', 's', 'a', 'o'])).toBe(true);
+  });
+  it('vyberie len slová zo známych písmen', () => {
+    const known = ['p', 'e', 's', 'o', 'v', 'c', 'a', 'l'];
+    const picked = pickWords('easy', 5, Math.random, known);
+    expect(picked.length).toBeGreaterThan(0);
+    expect(picked.every((w) => usesOnly(w.word, known))).toBe(true);
+    expect(availableWords('easy', null)).toHaveLength(WORDS.easy.length);
+  });
+  it('klávesnica ukáže len známe písmená', () => {
+    expect(allowedKeys(['a', 'č', 'm'], false)).toEqual(['a', 'c', 'm']);
+    expect(allowedKeys(['a', 'č', 'm'], true)).toEqual(['a', 'á', 'č', 'm']);
   });
 });
 

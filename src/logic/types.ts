@@ -7,6 +7,10 @@ export interface GameSettings {
   difficulty: DifficultyId;
   /** true = Á, Ä, Č … sú samostatné písmená; false = „A“ odkryje aj Á a Ä */
   strict: boolean;
+  /** hrať len so slovami zo známych písmen */
+  limitLetters: boolean;
+  /** písmená, ktoré dieťa pozná (pozri KNOWN_LETTERS) */
+  known: string[];
 }
 
 export interface Score {

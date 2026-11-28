@@ -2,8 +2,9 @@ import { ArrowRight } from 'lucide-react';
 import { playSound } from '../logic/sounds';
 import { THEME_ORDER, THEMES } from '../logic/themes';
 import type { GameSettings } from '../logic/types';
-import { DIFFICULTIES, DIFFICULTY_ORDER, WORDS_PER_GAME } from '../logic/words';
+import { DIFFICULTIES, DIFFICULTY_ORDER, MIN_KNOWN, WORDS_PER_GAME, availableWords } from '../logic/words';
 import { words } from '../logic/slovak';
+import { LetterPicker } from './LetterPicker';
 import { ChoiceCards } from './ChoiceCards';
 import { Figure } from './Figure';
 import { Scenery } from './Scenery';
@@ -17,9 +18,16 @@ interface StartScreenProps {
 }
 
 export function StartScreen({ settings, onSettingsChange, onStart }: StartScreenProps) {
-  const { theme, difficulty, strict } = settings;
+  const { theme, difficulty, strict, limitLetters, known } = settings;
   const set = (patch: Partial<GameSettings>) => onSettingsChange({ ...settings, ...patch });
   const t = THEMES[theme];
+  const knownOrAll = limitLetters ? known : null;
+  const count = (d: typeof difficulty) => availableWords(d, knownOrAll).length;
+  const available = count(difficulty);
+  const ready = !limitLetters || (known.length >= MIN_KNOWN && available > 0);
+  const startIfReady = () => {
+    if (ready) onStart();
+  };
 
   return (
     <main className="screen start">
@@ -46,7 +54,7 @@ export function StartScreen({ settings, onSettingsChange, onStart }: StartScreen
           <ChoiceCards
             label="Výber témy"
             value={theme}
-            onConfirm={onStart}
+            onConfirm={startIfReady}
             onChange={(id) => {
               if (id !== theme) playSound('select');
               set({ theme: id });
@@ -71,7 +79,7 @@ export function StartScreen({ settings, onSettingsChange, onStart }: StartScreen
           <ChoiceCards
             label="Výber náročnosti"
             value={difficulty}
-            onConfirm={onStart}
+            onConfirm={startIfReady}
             onChange={(id) => {
               if (id !== difficulty) playSound('select');
               set({ difficulty: id });
@@ -89,13 +97,23 @@ export function StartScreen({ settings, onSettingsChange, onStart }: StartScreen
                       ))}
                     </span>
                     <span className="choice-card__title">{d.title}</span>
-                    <span className="choice-card__detail">{d.detail}</span>
+                    <span className="choice-card__detail">
+                      {limitLetters ? `${d.detail} · ${words(count(id))}` : d.detail}
+                    </span>
                   </>
                 ),
               };
             })}
           />
         </div>
+
+        <LetterPicker
+          enabled={limitLetters}
+          onEnabledChange={(on) => set({ limitLetters: on })}
+          known={known}
+          onKnownChange={(k) => set({ known: k })}
+          available={available}
+        />
 
         <div className="start__cta">
           <label className="switch">
@@ -116,14 +134,22 @@ export function StartScreen({ settings, onSettingsChange, onStart }: StartScreen
             </span>
           </label>
           <p className="start__selected" aria-live="polite">
-            {t.name} · {DIFFICULTIES[difficulty].title.toLowerCase()} · {words(WORDS_PER_GAME)}
+            {t.name} · {DIFFICULTIES[difficulty].title.toLowerCase()} · {words(Math.min(WORDS_PER_GAME, available))}
+            {limitLetters && ready && ` · ${known.length} známych písmen`}
           </p>
-          <button type="button" className="btn btn--primary btn--xl start__go" onClick={onStart}>
+          <button type="button" className="btn btn--primary btn--xl start__go" onClick={startIfReady} disabled={!ready}>
             Začať hru
             <ArrowRight size={28} strokeWidth={2.8} aria-hidden="true" />
           </button>
         </div>
       </section>
+      <footer className="page start__credits">
+        Obrázky slov:{' '}
+        <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">
+          Twemoji
+        </a>{' '}
+        (CC-BY 4.0)
+      </footer>
     </main>
   );
 }

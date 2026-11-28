@@ -5,12 +5,12 @@ import { StartScreen } from './components/StartScreen';
 import { playSound } from './logic/sounds';
 import { THEMES } from './logic/themes';
 import type { GameSettings, Score } from './logic/types';
-import { DIFFICULTIES, pickWords } from './logic/words';
+import { DIFFICULTIES, KNOWN_LETTERS, VOWELS, allowedKeys, emojiUrl, pickWords } from './logic/words';
 
-type Screen = { name: 'start' } | { name: 'game'; round: number; words: PlayWord[] } | { name: 'result'; score: Score };
+type Screen = { name: 'start' } | { name: 'game'; round: number; words: PlayWord[]; keys?: string[] } | { name: 'result'; score: Score };
 
 const SETTINGS_KEY = 'sibenica.settings';
-const DEFAULTS: GameSettings = { theme: 'snowman', difficulty: 'easy', strict: false };
+const DEFAULTS: GameSettings = { theme: 'snowman', difficulty: 'easy', strict: false, limitLetters: false, known: [...VOWELS, 'm', 'l', 's', 'p'] };
 
 /** Voľná hra na úvodnej adrese (vstavané slová). Nastavenia si prehliadač pamätá; neznáme hodnoty sa nahradia predvolenými. */
 function loadSettings(): GameSettings {
@@ -20,6 +20,8 @@ function loadSettings(): GameSettings {
       theme: raw?.theme && raw.theme in THEMES ? raw.theme : DEFAULTS.theme,
       difficulty: raw?.difficulty && raw.difficulty in DIFFICULTIES ? raw.difficulty : DEFAULTS.difficulty,
       strict: typeof raw?.strict === 'boolean' ? raw.strict : DEFAULTS.strict,
+      limitLetters: typeof raw?.limitLetters === 'boolean' ? raw.limitLetters : DEFAULTS.limitLetters,
+      known: Array.isArray(raw?.known) ? raw.known.filter((l) => KNOWN_LETTERS.includes(l)) : DEFAULTS.known,
     };
   } catch {
     return DEFAULTS;
@@ -45,8 +47,11 @@ export default function App() {
 
   const startGame = useCallback(() => {
     playSound('start');
-    go({ name: 'game', round: Date.now(), words: pickWords(settings.difficulty).map((word) => ({ word })) });
-  }, [go, settings.difficulty]);
+    const known = settings.limitLetters ? settings.known : null;
+    const words = pickWords(settings.difficulty, undefined, Math.random, known).map((b) => ({ word: b.word, imageUrl: emojiUrl(b.emoji) }));
+    if (!words.length) return;
+    go({ name: 'game', round: Date.now(), words, keys: known ? allowedKeys(known, settings.strict) : undefined });
+  }, [go, settings]);
   const finish = useCallback((score: Score) => go({ name: 'result', score }), [go]);
   const toStart = useCallback(() => {
     playSound('tap');
@@ -59,7 +64,7 @@ export default function App() {
     case 'game':
       // nový „round“ = nová hra s novými slovami
       return (
-        <GameScreen key={screen.round} theme={settings.theme} strict={settings.strict} words={screen.words} onBack={toStart} onFinish={finish} />
+        <GameScreen key={screen.round} theme={settings.theme} strict={settings.strict} words={screen.words} keys={screen.keys} onBack={toStart} onFinish={finish} />
       );
     case 'result':
       return (

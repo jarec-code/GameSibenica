@@ -1,12 +1,10 @@
-import { ArrowRight, Image as ImageIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, fetchGame } from './api';
-import { Figure } from './components/Figure';
 import { GameResultScreen } from './components/GameResultScreen';
 import { GameScreen, type PlayWord } from './components/GameScreen';
+import { InstanceStart } from './components/InstanceStart';
 import { Scenery } from './components/Scenery';
 import './components/screens.css';
-import { words as wordsText } from './logic/slovak';
 import { playSound } from './logic/sounds';
 import { THEMES } from './logic/themes';
 import type { Score } from './logic/types';
@@ -77,40 +75,8 @@ export function InstanceApp({ id }: { id: string }) {
   };
 
   switch (screen.name) {
-    case 'start': {
-      const pictures = game.words.filter((w) => w.imageId).length;
-      return (
-        <main className="screen start">
-          <section className="hero start__hero">
-            <Scenery />
-            <div className="page start__top">
-              <div className="start__titles">
-                <div className="start__badges">
-                  <span className="badge badge--sky">Šibenica</span>
-                  <span className="badge badge--primary">{wordsText(game.words.length)}</span>
-                  {pictures > 0 && (
-                    <span className="badge badge--sun">
-                      <ImageIcon size={16} strokeWidth={2.6} aria-hidden="true" /> s obrázkami
-                    </span>
-                  )}
-                </div>
-                <h1 className="start__title">{game.title}</h1>
-                <p className="start__subtitle">{t.tagline}</p>
-              </div>
-              <div className="start__figure">
-                <Figure theme={game.theme} hop={1} label={`${t.name} – hlavná postavička hry`} />
-              </div>
-            </div>
-          </section>
-          <section className="page instance__cta">
-            <button type="button" className="btn btn--primary btn--xl" onClick={start} autoFocus>
-              Začať hru
-              <ArrowRight size={28} strokeWidth={2.8} aria-hidden="true" />
-            </button>
-          </section>
-        </main>
-      );
-    }
+    case 'start':
+      return <InstanceStart game={game} onStart={start} />;
     case 'game':
       return <GameScreen key={screen.round} theme={game.theme} strict={game.strict} words={screen.words} onBack={toStart} onFinish={(score) => go({ name: 'result', score })} />;
     case 'result':

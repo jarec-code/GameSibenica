@@ -12,6 +12,9 @@ export interface Theme {
   lost: string;
   /** text tlačidla s postavičkou (ťuknutie = malá animácia) */
   poke: string;
+  /** krok návodu na úvodnej obrazovke: koho zachrániť a čo sa stane pri chybe */
+  rescue: string;
+  rescueHint: string;
 }
 
 export const THEMES: Record<ThemeId, Theme> = {
@@ -24,6 +27,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     won: 'Snehuliak je zachránený!',
     lost: 'Ojoj, snehuliak sa roztopil.',
     poke: 'Pošteklíš snehuliaka',
+    rescue: 'Zachráň snehuliaka',
+    rescueHint: 'Pri každej chybe sa kúsok roztopí.',
   },
   robot: {
     id: 'robot',
@@ -34,6 +39,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     won: 'Robot ti ďakuje: píp-píp!',
     lost: 'Ojoj, robot sa rozpadol.',
     poke: 'Zapípaš s robotom',
+    rescue: 'Zachráň robota',
+    rescueHint: 'Pri každej chybe mu odpadne súčiastka.',
   },
   rocket: {
     id: 'rocket',
@@ -44,6 +51,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     won: 'Raketa letí do vesmíru!',
     lost: 'Ojoj, raketa sa rozobrala.',
     poke: 'Zatrasieš raketou',
+    rescue: 'Pošli raketu do vesmíru',
+    rescueHint: 'Pri každej chybe stratí jeden diel.',
   },
 };
 

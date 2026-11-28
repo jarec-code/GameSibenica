@@ -74,14 +74,24 @@ Premenné aplikácie:
 
 1. **Úvod** – výber témy (Snehuliak / Robot / Raketa), dĺžky slov (krátke 3–5, stredné 6–7, dlhé 8+ písmen)
    a prepínač **„Hádať aj dĺžne a mäkčene“**. Nastavenia si prehliadač pamätá (`localStorage`, kľúč `sibenica.settings`).
+   - **Ktoré písmená už poznáš?** – pre deti, ktoré sa abecedu ešte učia: po zapnutí sa vyberie aspoň 5 známych
+     písmen a hra ponúkne len slová z nich. Klávesnica v hre potom ukazuje len tieto písmená. Dĺžne (Á, Í …)
+     patria k svojmu písmenu, písmená s mäkčeňom a Ä, Ô sa vyberajú zvlášť. Pri výbere sa hneď ukáže,
+     koľko slov z písmen vyjde.
+   - Každé vstavané slovo má obrázok ako nápovedu ([Twemoji](https://github.com/jdecked/twemoji), CC-BY 4.0,
+     uložené v `public/emoji/`).
 2. **Hra** – 5 slov za sebou. Pri každom slove má dieťa 6 pokusov (bodky pod postavičkou).
    - Písmená sa vyberajú na klávesnici v abecednom poradí alebo na fyzickej klávesnici.
-   - **Správne písmeno** sa odkryje na všetkých miestach a postavička poskočí.
-   - **Nesprávne písmeno** sa na klávesnici prečiarkne, postavička sa zatrasie a jedna jej časť odpadne.
+   - **Správne písmeno**: políčka sa otočia, zazelenajú a zaiskria, tlačidlo poskočí, okolo postavičky vybuchnú
+     iskry a objaví sa pochvala („Super!“, „Bravo!“ …).
+   - **Nesprávne písmeno**: slovo aj tlačidlo sa zatrasú, pódium blikne načerveno, zhasne bodka pokusu
+     a postavičke odpadne jedna časť.
+   - **Uhádnuté slovo**: vlna písmen, hviezdy a nápis „Výborne!“ nad postavičkou, konfety po celej obrazovke.
    - Opakované písmeno sa nepočíta ako chyba.
    - Ťuknutím na postavičku sa dá s ňou „pohrať“ (poskočí a zaznie zvuk).
    - Po uhádnutí alebo prehre sa zobrazí celé slovo a tlačidlo **Ďalšie slovo**.
-   - V hre z odkazu sa nad slovom zobrazuje obrázok a nápoveda zadaná v editore.
+   - Nad slovom sa zobrazuje obrázok (a v hre z odkazu aj nápoveda zadaná v editore).
+   - Úvod hry z odkazu: veľká postavička s poletujúcimi písmenkami, návod v 3 krokoch a tlačidlo Začať hru.
 3. **Výsledok** – hviezdička za každé uhádnuté slovo, počet nesprávnych písmen, bonus za slová bez chyby,
    konfety (pri aspoň polovici uhádnutých slov). **Hrať znova** / **Zmeniť tému**.
 

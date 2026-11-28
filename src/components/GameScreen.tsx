@@ -5,12 +5,15 @@ import { form, triesLeft } from '../logic/slovak';
 import { playSound } from '../logic/sounds';
 import { THEMES } from '../logic/themes';
 import type { Score, ThemeId } from '../logic/types';
+import { Confetti } from './Confetti';
 import { Figure } from './Figure';
+import { StageFx, type Fx } from './StageFx';
 import { Keyboard } from './Keyboard';
 import { ProgressBar } from './ProgressBar';
 import { StarIcon } from './StarIcon';
 import { WordSlots } from './WordSlots';
 import './screens.css';
+import './effects.css';
 
 /** Jedno hádané slovo – voliteľne s obrázkom a textom ako nápovedou. */
 export interface PlayWord {
@@ -23,11 +26,13 @@ interface GameScreenProps {
   theme: ThemeId;
   strict: boolean;
   words: PlayWord[];
+  /** len tieto tlačidlá klávesnice (známe písmená); bez nich celá abeceda */
+  keys?: string[];
   onBack: () => void;
   onFinish: (score: Score) => void;
 }
 
-export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScreenProps) {
+export function GameScreen({ theme, strict, words, keys, onBack, onFinish }: GameScreenProps) {
   const t = THEMES[theme];
   const list = words.map((w) => w.word);
   const [index, setIndex] = useState(0);
@@ -36,6 +41,9 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
   const [message, setMessage] = useState('Vyber písmeno.');
   const [shake, setShake] = useState(0);
   const [hop, setHop] = useState(0);
+  /** posledná udalosť (správne / zle / výhra / prehra) – spúšťa animácie; id ich reštartuje */
+  const [fx, setFx] = useState<Fx | null>(null);
+  const fxId = useRef(0);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const st = status(round);
@@ -45,6 +53,8 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
   const onGuess = useCallback(
     (input: string) => {
       if (status(round) !== 'playing') return;
+      const k = toKey(input, round.strict);
+      if (keys && (!k || !keys.includes(k))) return; // písmeno, ktoré dieťa ešte nepozná
       const { round: next, result } = guess(round, input);
       const L = (toKey(input, round.strict) ?? input).toLocaleUpperCase('sk');
       if (result === 'repeat') {
@@ -55,6 +65,8 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
       if (result !== 'hit' && result !== 'miss') return;
       setRound(next);
       const s = status(next);
+      const key = toKey(input, round.strict)!;
+      setFx({ id: ++fxId.current, kind: s === 'playing' ? result : s, key });
       if (s === 'won') {
         playSound('win');
         setMessage(`${t.won} Slovo je ${next.word.toLocaleUpperCase('sk')}.`);
@@ -75,7 +87,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
         setMessage(`${L} v slove nie je. ${triesLeft(partsLeft(next))}.`);
       }
     },
-    [round, t],
+    [round, t, keys],
   );
 
   const goNext = useCallback(() => {
@@ -87,6 +99,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
     const i = index + 1;
     setIndex(i);
     setRound(newRound(list[i], strict));
+    setFx(null);
     setMessage('Nové slovo. Vyber písmeno.');
   }, [index, last, list, onFinish, score, strict]);
 
@@ -114,6 +127,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
 
   return (
     <main className={`screen game game--${theme}`}>
+      {fx?.kind === 'won' && <Confetti key={fx.id} count={80} />}
       <header className="page game__head">
         <button type="button" className="btn btn--secondary game__back" onClick={onBack}>
           <ArrowLeft size={22} strokeWidth={2.8} aria-hidden="true" />
@@ -125,7 +139,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
             Slovo {index + 1} z {list.length}
           </span>
         </div>
-        <span className="badge badge--sun game__stars" aria-label={`${score.solved} ${form(score.solved, 'uhádnuté slovo', 'uhádnuté slová', 'uhádnutých slov')}`}>
+        <span key={score.solved} className={`badge badge--sun game__stars${score.solved ? ' is-bump' : ''}`} aria-label={`${score.solved} ${form(score.solved, 'uhádnuté slovo', 'uhádnuté slová', 'uhádnutých slov')}`}>
           <StarIcon variant="ink" size={18} /> {score.solved}
         </span>
       </header>
@@ -144,9 +158,10 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
             <Figure theme={theme} parts={left} mood={mood} shake={shake} hop={hop} />
           </button>
           <div className="stage__ground" aria-hidden="true" />
+          {fx && <StageFx key={fx.id} fx={fx} />}
           <div className="lives" aria-hidden="true">
             {Array.from({ length: MAX_MISTAKES }, (_, i) => (
-              <span key={i} className={`lives__pip${i < left ? ' is-on' : ''}`} />
+              <span key={i} className={`lives__pip ${i < left ? 'is-on' : 'is-off'}`} />
             ))}
           </div>
         </section>
@@ -160,7 +175,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
               {words[index].hint && <figcaption className="clue__text">{words[index].hint}</figcaption>}
             </figure>
           )}
-          <WordSlots round={round} status={st} />
+          <WordSlots round={round} status={st} fx={fx} />
           <p className={`play__msg play__msg--${st}`} role="status" aria-live="polite">
             {message}
           </p>
@@ -179,7 +194,7 @@ export function GameScreen({ theme, strict, words, onBack, onFinish }: GameScree
               </button>
             </div>
           ) : (
-            <Keyboard round={round} disabled={over} onGuess={onGuess} />
+            <Keyboard round={round} disabled={over} keys={keys} onGuess={onGuess} />
           )}
         </section>
       </div>
