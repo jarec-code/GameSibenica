@@ -31,7 +31,7 @@ export function InstanceApp({ id }: { id: string }) {
     fetchGame(id)
       .then((g) => {
         setGame(g);
-        document.title = `${g.title} – Šibenica`;
+        document.title = `${g.title} – Písmenková výzva`;
       })
       .catch((e: unknown) =>
         setError(e instanceof ApiError && e.status === 404 ? 'Táto hra neexistuje. Skontroluj odkaz od pani učiteľky alebo pána učiteľa.' : String((e as Error).message)),
@@ -57,7 +57,7 @@ export function InstanceApp({ id }: { id: string }) {
           <Scenery />
           <div className="page start__top">
             <div className="start__titles">
-              <h1 className="start__title">Šibenica</h1>
+              <h1 className="start__title">Písmenková výzva</h1>
               <p className="start__subtitle" role={error ? 'alert' : 'status'}>
                 {error ?? 'Načítavam hru…'}
               </p>

@@ -1,6 +1,6 @@
-# Šibenica
+# Písmenková výzva
 
-Slovná hra pre deti (6–11 rokov) na motívy klasickej **šibenice**. Dieťa háda skryté slovo po písmenách.
+Slovná hra pre deti (6–11 rokov) na motívy klasickej **šibenice** (pracovný názov projektu: Šibenica). Dieťa háda skryté slovo po písmenách.
 Namiesto obesenca je hlavným prvkom obrazovky **postavička podľa zvolenej témy** – snehuliak, robot alebo raketa.
 Každé nesprávne písmeno postavičke uberie jednu zo 6 častí (snehuliak sa topí, robot sa rozpadá, raketa stráca
 súčiastky). Uhádnuté slovo postavičku zachráni.

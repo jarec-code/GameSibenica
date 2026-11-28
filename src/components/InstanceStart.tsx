@@ -45,7 +45,7 @@ export function InstanceStart({ game, onStart }: InstanceStartProps) {
       <div className="page istart__page">
         <div className="istart__text">
           <div className="start__badges">
-            <span className="badge badge--sky">Šibenica</span>
+            <span className="badge badge--sky">Písmenková výzva</span>
             <span className="badge badge--primary">{wordsText(game.words.length)}</span>
             {pictures > 0 && (
               <span className="badge badge--sun">

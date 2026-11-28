@@ -39,7 +39,7 @@ export function StartScreen({ settings, onSettingsChange, onStart }: StartScreen
               <span className="badge badge--sky">Slovná hra</span>
               <span className="badge badge--primary">Hádaj písmená</span>
             </div>
-            <h1 className="start__title">Šibenica</h1>
+            <h1 className="start__title">Písmenková výzva</h1>
             <p className="start__subtitle">{t.tagline}</p>
           </div>
           <div className="start__figure">

@@ -29,7 +29,7 @@ export default function EditorApp({ editorKey }: { editorKey: string }) {
   }, [api, fail]);
 
   useEffect(() => {
-    document.title = 'Editor – Šibenica';
+    document.title = 'Editor – Písmenková výzva';
     reload();
   }, [reload]);
 
@@ -88,7 +88,7 @@ export default function EditorApp({ editorKey }: { editorKey: string }) {
         <header className="editor__head">
           <div>
             <span className="badge badge--primary">Editor</span>
-            <h1 className="editor__title">Hry Šibenica</h1>
+            <h1 className="editor__title">Písmenková výzva – hry</h1>
             <p className="editor__lead">Priprav vlastné slová s obrázkami a pošli žiakom odkaz na hru.</p>
           </div>
           <button type="button" className="btn btn--primary btn--xl" onClick={() => setView({ name: 'edit', game: null })}>
