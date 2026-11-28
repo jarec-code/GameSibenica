@@ -1,0 +1,816 @@
+/* =========================================================
+   Spoločné (prevzaté z hry Vlak plný cestujúcich)
+   ========================================================= */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+}
+
+.progress {
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #fdeed3;
+  box-shadow: inset 0 0 0 2px #f4e3c3;
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--leaf);
+  transition: width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Karty na výber (téma, náročnosť) ---------- */
+.choices {
+  display: flex;
+  gap: 16px;
+}
+.choice-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 120px;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--border),
+    0 4px 0 var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .choice-card:not(.is-selected):hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 2px var(--border-strong),
+      0 8px 0 var(--border);
+  }
+}
+.choice-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+.choice-card.is-selected {
+  box-shadow:
+    inset 0 0 0 4px var(--primary),
+    0 6px 0 var(--primary-shade);
+  animation: card-select 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes card-select {
+  50% {
+    transform: scale(1.03);
+  }
+}
+.choice-card__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 800;
+}
+.choice-card__detail {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.choice-card__check {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--primary-shade);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.choice-card__check svg {
+  width: 22px;
+  height: 22px;
+}
+.level-card__stars {
+  display: flex;
+  gap: 2px;
+}
+.theme-card__pic {
+  width: 96px;
+  height: 112px;
+  border-radius: 20px;
+  padding: 4px;
+}
+.choice-card--sky .theme-card__pic {
+  background: var(--sky-soft);
+}
+.choice-card--primary .theme-card__pic {
+  background: var(--primary-soft);
+}
+.choice-card--sun .theme-card__pic {
+  background: var(--sun-soft);
+}
+
+/* ---------- Prepínač ---------- */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--border),
+    0 4px 0 var(--border);
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.switch__track {
+  flex: none;
+  position: relative;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
+  transition: background-color 0.2s ease;
+}
+.switch__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition:
+    transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 0.2s ease;
+}
+.switch input:checked + .switch__track {
+  background: var(--primary);
+  box-shadow: none;
+}
+.switch input:checked + .switch__track .switch__thumb {
+  transform: translateX(24px);
+  background: #fff;
+}
+.switch input:focus-visible + .switch__track {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.switch__text {
+  display: flex;
+  flex-direction: column;
+}
+.switch__label {
+  font-weight: 800;
+}
+.switch__hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+/* =========================================================
+   Obrazovka 1 – Úvod
+   ========================================================= */
+.start__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 40px;
+  padding-bottom: 24px;
+}
+.start__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 40px;
+}
+.start__badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.start__title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.start__subtitle {
+  max-width: 520px;
+  font-size: clamp(19px, 1.9vw, 24px);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.start__figure {
+  flex: none;
+  width: clamp(180px, 26vw, 300px);
+  aspect-ratio: 240 / 280;
+  margin-right: clamp(0px, 6vw, 96px);
+}
+.start__choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(280px, 0.8fr);
+  align-items: end;
+  gap: 32px;
+  padding-top: 28px;
+  padding-bottom: 40px;
+}
+.start__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.start__cta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.start__selected {
+  text-align: center;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.start__go {
+  width: 100%;
+}
+
+/* =========================================================
+   Obrazovka 2 – Hra
+   ========================================================= */
+.game {
+  display: flex;
+  flex-direction: column;
+}
+.game__head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 20px;
+  padding-bottom: 12px;
+  width: 100%;
+}
+.game__back {
+  flex: none;
+}
+.game__progress {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.game__progress-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.game__stars {
+  flex: none;
+  font-size: 18px;
+  padding: 6px 16px;
+}
+.game__body {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  gap: 32px;
+  align-items: stretch;
+  padding-top: 8px;
+}
+
+/* Pódium s postavičkou */
+.stage {
+  position: relative;
+  min-height: 420px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 24px 20px;
+  box-shadow:
+    inset 0 0 0 2px var(--border),
+    0 4px 0 var(--border);
+}
+.stage--sky {
+  background: var(--sky-soft);
+}
+.stage--primary {
+  background: var(--primary-soft);
+}
+.stage--sun {
+  background: var(--sun-soft);
+}
+.stage__ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -60px;
+  height: 150px;
+  border-radius: 50%;
+  background: var(--hill-1);
+}
+.game--snowman .stage__ground {
+  background: #ffffff;
+  box-shadow: inset 0 6px 0 #e1eef7;
+}
+.game--robot .stage__ground {
+  background: #ddd6f5;
+}
+.stage__figure {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 300px);
+  aspect-ratio: 240 / 280;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+.lives {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.lives__pip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
+  transition: background-color 0.3s ease;
+}
+.lives__pip.is-on {
+  background: var(--coral);
+  box-shadow: none;
+}
+
+/* Obrázok ako nápoveda k slovu */
+.clue {
+  margin: 0;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--border),
+    0 4px 0 var(--border);
+  animation: rise-in 0.35s ease-out;
+}
+.clue__img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 320px);
+  height: clamp(140px, 24vh, 220px);
+  object-fit: contain;
+  border-radius: 18px;
+}
+.clue__text {
+  padding-right: 10px;
+  font-size: 20px;
+  line-height: 27px;
+  font-weight: 800;
+}
+.clue:not(:has(img)) {
+  padding: 14px 18px;
+}
+
+/* Úvod hry z odkazu */
+.instance__cta {
+  display: flex;
+  justify-content: center;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+/* Slovo a správa */
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+}
+.word {
+  --slot: clamp(40px, 5vw, 64px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.word--long {
+  --slot: clamp(32px, 4.2vw, 54px);
+  gap: 8px;
+}
+.slot {
+  width: var(--slot);
+  height: calc(var(--slot) * 1.2);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 -5px 0 var(--border-strong),
+    inset 0 0 0 2px var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: calc(var(--slot) * 0.66);
+  line-height: 1;
+  font-weight: 800;
+  padding-top: 4px;
+}
+.slot.is-open {
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.word--won .slot {
+  background: var(--leaf-soft);
+  box-shadow:
+    inset 0 -5px 0 var(--leaf),
+    inset 0 0 0 2px var(--leaf);
+}
+.slot.is-missed {
+  color: #c2412f;
+}
+.play__msg {
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--border);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 800;
+}
+.play__msg--won {
+  background: var(--leaf-soft);
+  box-shadow: none;
+}
+.play__msg--lost {
+  background: #ffe6e2;
+  box-shadow: none;
+}
+.play__next {
+  display: flex;
+  animation: rise-in 0.35s ease-out;
+}
+
+/* Klávesnica */
+.keys {
+  --key: clamp(44px, 5.2vw, 60px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--key), 1fr));
+  gap: 8px;
+}
+.keys--strict {
+  --key: clamp(44px, 4.4vw, 54px);
+}
+.key {
+  min-height: var(--key);
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--border-strong),
+    0 4px 0 var(--border);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  padding-top: 3px;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
+}
+@media (hover: hover) {
+  .key:hover:not(:disabled) {
+    background: #faf7ff;
+  }
+}
+.key:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
+}
+.key:disabled {
+  cursor: default;
+}
+.key.is-hit {
+  background: var(--leaf);
+  color: #fff;
+  box-shadow: none;
+}
+.key.is-miss {
+  background: var(--surface-sunken);
+  color: #8d86a8;
+  box-shadow: none;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+/* =========================================================
+   Obrazovka 3 – Výsledok
+   ========================================================= */
+.result__hero {
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.result__page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+.result__figure {
+  width: 180px;
+  aspect-ratio: 240 / 280;
+}
+.result__stars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.result__star {
+  animation: star-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes star-in {
+  from {
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+}
+.result__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.result__title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.7vw, 60px);
+  line-height: 1.08;
+  font-weight: 800;
+  outline: none;
+}
+.result__subtitle {
+  font-size: clamp(19px, 1.9vw, 24px);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.result__stats {
+  width: min(820px, 100%);
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--border),
+    0 4px 0 var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.score-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  animation: rise-in 0.5s ease-out both;
+}
+.score-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.score-card:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.score-card--leaf {
+  background: var(--leaf-soft);
+}
+.score-card--sun {
+  background: var(--sun-soft);
+}
+.score-card--sky {
+  background: var(--sky-soft);
+}
+.score-card__icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.score-card--leaf .score-card__icon {
+  background: var(--leaf);
+  color: #fff;
+}
+.score-card--sun .score-card__icon {
+  background: var(--sun);
+}
+.score-card--sky .score-card__icon {
+  background: var(--sky);
+}
+.score-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.score-card__value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 800;
+}
+.score-card__label {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.result__bonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  font-weight: 800;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.6s both;
+}
+.result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* ---------- Konfety ---------- */
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti__piece {
+  position: absolute;
+  top: -30px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
+  animation-iteration-count: 2;
+  animation-fill-mode: both;
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(var(--rot));
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), 620px) rotate(calc(var(--rot) + 540deg));
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   Responzivita
+   ========================================================= */
+@media (max-width: 1100px) {
+  .start__choose {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .start__cta {
+    grid-column: 1 / -1;
+    max-width: 520px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+@media (max-width: 820px) {
+  .start__choose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .stage {
+    min-height: 0;
+    padding: 12px 12px 14px;
+  }
+  .stage__figure {
+    width: min(56vw, 220px);
+  }
+  .result__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .start__top {
+    padding-top: 24px;
+    gap: 8px;
+  }
+  .start__titles {
+    padding-bottom: 16px;
+  }
+  .start__figure {
+    width: 34vw;
+    margin-right: 0;
+  }
+  .choices {
+    gap: 10px;
+  }
+  .choice-card {
+    padding: 10px 8px 12px;
+  }
+  .choice-card__title {
+    font-size: 18px;
+  }
+  .choice-card__detail {
+    font-size: 13px;
+  }
+  .theme-card__pic {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 240 / 280;
+  }
+  .game__head {
+    gap: 12px;
+  }
+  .game__back {
+    padding: 0 14px;
+  }
+  .word {
+    gap: 6px;
+  }
+  .play__msg {
+    font-size: 17px;
+    line-height: 23px;
+  }
+  .play__next .btn {
+    width: 100%;
+  }
+  .clue {
+    align-self: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .clue__img {
+    height: clamp(120px, 22vh, 180px);
+  }
+  .clue__text {
+    padding: 0 4px 4px;
+    text-align: center;
+  }
+}

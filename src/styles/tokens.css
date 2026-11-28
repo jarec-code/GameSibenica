@@ -1,0 +1,285 @@
+/* Dizajnové tokeny „Zvedavci“ – spoločné s hrou Vlak plný cestujúcich */
+:root {
+  --bg: #fff8ec;
+  --surface: #ffffff;
+  --surface-sunken: #fdeed3;
+  --ink: #2a2350;
+  --ink-muted: #5f5880;
+  --border: #eadfc8;
+  --border-strong: #8a7fab;
+  --primary: #6c4fe0;
+  --primary-shade: #4a33a8;
+  --primary-soft: #ece6ff;
+  --on-primary: #ffffff;
+  --sun: #ffc93c;
+  --sun-shade: #d99a00;
+  --sun-soft: #fff3cf;
+  --coral: #ff7a6b;
+  --sky: #4cb8f0;
+  --sky-shade: #2b8fc6;
+  --sky-soft: #e6f6fe;
+  --leaf: #1a7f53;
+  --leaf-soft: #dcf5e8;
+  --hill-1: #dcf5e8;
+  --hill-2: #c9eedb;
+  --focus: #6c4fe0;
+  --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 0 var(--border);
+  --tap-min: 56px;
+  --page-pad: clamp(16px, 3.75vw, 48px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Tlačidlá ---------- */
+.btn {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  min-height: var(--tap-min);
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background-color 0.2s ease;
+  user-select: none;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+}
+.btn--primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 4px 0 var(--primary-shade);
+}
+.btn--primary:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--primary-shade);
+}
+.btn--sun {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--sun-shade);
+}
+.btn--sun:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--sun-shade);
+}
+.btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--border-strong),
+    0 4px 0 var(--border);
+}
+.btn--secondary:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 2px var(--border-strong),
+    0 0 0 var(--border);
+}
+.btn:disabled {
+  background: var(--surface-sunken);
+  color: #8d86a8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.btn--xl {
+  min-height: 72px;
+  font-size: 24px;
+  line-height: 28px;
+  padding: 0 36px;
+  border-radius: 24px;
+  gap: 12px;
+}
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) {
+    background: #7a5ff0;
+  }
+  .btn--secondary:hover:not(:disabled) {
+    background: #faf7ff;
+  }
+  .btn--sun:hover:not(:disabled) {
+    background: #ffd25c;
+  }
+}
+
+/* ---------- Odznaky ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.badge--sun {
+  background: var(--sun);
+}
+.badge--sky {
+  background: var(--sky);
+}
+.badge--primary {
+  background: var(--primary-soft);
+}
+.badge--leaf {
+  background: var(--leaf-soft);
+}
+
+/* ---------- Scéna (obloha, kopce) ---------- */
+.screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--bg);
+}
+.hero {
+  position: relative;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.scene__sky {
+  position: absolute;
+  inset: 0;
+  background: var(--sky-soft);
+}
+.scene__hill {
+  position: absolute;
+  border-radius: 50%;
+}
+.scene__hill--1 {
+  left: -8%;
+  bottom: -120px;
+  width: 64%;
+  height: 300px;
+  background: var(--hill-1);
+}
+.scene__hill--2 {
+  right: -14%;
+  bottom: -130px;
+  width: 72%;
+  height: 290px;
+  background: var(--hill-2);
+}
+/* Obláčik pláva cez celú šírku oblohy (zľava doprava, dookola) a jemne sa vznáša. */
+.cloud {
+  position: absolute;
+  left: 0;
+  animation-name: cloud-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.cloud__puff {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 0 rgba(42, 127, 179, 0.08));
+  animation: cloud-bob 6s ease-in-out infinite alternate;
+}
+@keyframes cloud-float {
+  from {
+    transform: translateX(-220px);
+  }
+  to {
+    transform: translateX(calc(100vw + 40px));
+  }
+}
+@keyframes cloud-bob {
+  to {
+    transform: translateY(var(--bob, 6px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud {
+    animation: none;
+    transform: translateX(var(--rest, 30vw));
+  }
+}
+
+.page {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 32px var(--page-pad);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

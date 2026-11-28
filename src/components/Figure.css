@@ -1,0 +1,99 @@
+/* =========================================================
+   Postavička (snehuliak / robot / raketa)
+   ========================================================= */
+.figure {
+  display: block;
+  overflow: visible;
+}
+
+/* Časť postavičky – pri chybe odpadne a zmizne */
+.fig-part {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.5, -0.4, 0.7, 1);
+}
+.fig-part.is-gone {
+  opacity: 0;
+  transform: translateY(40px) rotate(-14deg) scale(0.6);
+}
+/* snehuliak sa topí – časti splasknú nadol */
+.figure--snowman .fig-part.is-gone {
+  transform: translateY(26px) scaleY(0.2) scaleX(1.2);
+}
+/* raketa – súčiastka odletí nabok */
+.figure--rocket .fig-part.is-gone {
+  transform: translate(60px, 30px) rotate(40deg) scale(0.5);
+}
+
+/* ---------- Jednorazové reakcie ---------- */
+.shake-0 {
+  animation: fig-shake-0 0.5s ease;
+}
+.shake-1 {
+  animation: fig-shake-1 0.5s ease;
+}
+.hop-0 {
+  animation: fig-hop-0 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.hop-1 {
+  animation: fig-hop-1 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes fig-shake-0 {
+  20%, 60% { transform: translateX(-10px) rotate(-3deg); }
+  40%, 80% { transform: translateX(10px) rotate(3deg); }
+}
+@keyframes fig-shake-1 {
+  20%, 60% { transform: translateX(-10px) rotate(-3deg); }
+  40%, 80% { transform: translateX(10px) rotate(3deg); }
+}
+@keyframes fig-hop-0 {
+  40% { transform: translateY(-18px) scale(1.03, 0.97); }
+}
+@keyframes fig-hop-1 {
+  40% { transform: translateY(-18px) scale(1.03, 0.97); }
+}
+
+/* ---------- Nálada: výhra ---------- */
+.figure--won {
+  animation: fig-celebrate 0.9s ease-in-out infinite alternate;
+}
+@keyframes fig-celebrate {
+  to { transform: translateY(-14px) rotate(2deg); }
+}
+.figure--rocket.figure--won {
+  animation: fig-launch 2.4s cubic-bezier(0.5, 0, 0.8, 0.4) 0.3s forwards;
+}
+@keyframes fig-launch {
+  15% { transform: translateY(6px); }
+  100% { transform: translateY(-160%); }
+}
+
+/* ---------- Detaily postavičiek ---------- */
+.fig-robot-bulb {
+  animation: robot-blink 1.4s steps(2, jump-none) infinite;
+}
+@keyframes robot-blink {
+  50% { fill: #ffc93c; }
+}
+.figure--won .fig-robot-arm {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: robot-wave 0.5s ease-in-out infinite alternate;
+}
+.figure--won .fig-robot-arm--r {
+  animation-delay: -0.25s;
+}
+@keyframes robot-wave {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+.fig-rocket-flame {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: flame 0.25s ease-in-out infinite alternate;
+}
+@keyframes flame {
+  to { transform: scaleY(1.25) scaleX(0.9); }
+}
